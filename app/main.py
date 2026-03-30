@@ -1,6 +1,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import create_engine
 
+from app.admin.views import UserAdmin, BookingsAdmin, HotelsAdmin, RoomsAdmin
 from app.bookings.router import router as bookings_router
 from app.users.router import router as users_router
 from app.hotels.router import router as hotels_router
@@ -15,9 +17,13 @@ from fastapi_cache import FastAPICache
 from fastapi_cache.backends.redis import RedisBackend
 from redis import asyncio as aioredis
 
+from app.config import settings
+
+from sqladmin import Admin, ModelView
+
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    redis = aioredis.from_url("redis://localhost",encoding ="utf8" ,decode_responses=True)
+    redis = aioredis.from_url( f"redis://{settings.REDIS_HOST}:{settings.REDIS_PORT}",encoding ="utf8" ,decode_responses=True)
     FastAPICache.init(RedisBackend(redis), prefix="cache")
     yield
 
@@ -50,8 +56,24 @@ app.add_middleware(
 
 )
 
+SYNC_DATABASE_URL = settings.DATABASE_URL.replace(
+    "postgresql+asyncpg://", "postgresql://"
+)
 
+engine = create_engine(
+    SYNC_DATABASE_URL,
+    pool_size=5,  # Размер пула соединений
+    max_overflow=10,  # Максимум дополнительных соединений
+    pool_pre_ping=True,  # Проверять соединение перед использованием
+    echo=False,         # Логи SQL запросов (True для отладки)
+)
 
+admin = Admin(app, engine)
+
+admin.add_view(UserAdmin)
+admin.add_view(BookingsAdmin)
+admin.add_view(HotelsAdmin)
+admin.add_view(RoomsAdmin)
 
 
 

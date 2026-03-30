@@ -1,6 +1,7 @@
 from app.database import Base
 from sqlalchemy import Column, INTEGER, String, JSON,ForeignKey
 
+from sqlalchemy.orm import relationship
 
 class Rooms(Base):
     __tablename__ = "rooms"
@@ -12,3 +13,9 @@ class Rooms(Base):
     services = Column(JSON, nullable=True)
     quantity = Column(INTEGER, nullable=False)
     image_id = Column(INTEGER)
+
+    booking = relationship("Bookings", back_populates="room")
+    hotel = relationship("Hotels", back_populates="room")
+
+    def __str__(self):
+        return f"Room: {self.id}"

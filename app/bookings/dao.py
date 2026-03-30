@@ -48,7 +48,7 @@ class BookingDAO(BaseDAO):
 
             rooms_left:int = get_rooms_left.scalar()
             #print(rooms_left)
-            if rooms_left > 0:
+            if not rooms_left or rooms_left > 0:
                 get_price = select(Rooms.price).filter_by(id=room_id)
                 price = await session.execute(get_price)
                 price : int = price.scalar()

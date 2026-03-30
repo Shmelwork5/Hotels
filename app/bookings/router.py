@@ -8,11 +8,14 @@ from app.bookings.models import Bookings
 from sqlalchemy import select
 from app.bookings.schemas import SBooking
 from app.exceptions import RoomCannotBeBooked
+from app.tasks.tasks import send_booking_email
 from app.users.dao import UserDAO
 from app.users.dependencies import get_current_user
 from app.users.models import User
 
 from fastapi_cache.decorator import cache
+
+
 
 router = APIRouter(
     prefix="/bookings",
@@ -31,6 +34,9 @@ async def add_booking(
         booking_add = await BookingDAO.add(user.id , room_id, date_from, date_to)
         if not booking_add:
             raise RoomCannotBeBooked  #заменить
+        booking_dict = SBooking.model_validate(booking_add).model_dump()
+        send_booking_email.delay(user.email,booking_dict)
+        return booking_dict
 
 
 @router.get("/get_bookings")
