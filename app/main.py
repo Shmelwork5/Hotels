@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import create_engine
 
+from app.admin.auth_admin import authentication_backend
 from app.admin.views import UserAdmin, BookingsAdmin, HotelsAdmin, RoomsAdmin
 from app.bookings.router import router as bookings_router
 from app.users.router import router as users_router
@@ -19,7 +20,7 @@ from redis import asyncio as aioredis
 
 from app.config import settings
 
-from sqladmin import Admin, ModelView
+from sqladmin import Admin
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -68,12 +69,14 @@ engine = create_engine(
     echo=False,         # Логи SQL запросов (True для отладки)
 )
 
-admin = Admin(app, engine)
+admin = Admin(app, engine, authentication_backend=authentication_backend)
 
 admin.add_view(UserAdmin)
 admin.add_view(BookingsAdmin)
 admin.add_view(HotelsAdmin)
 admin.add_view(RoomsAdmin)
+
+
 
 
 
