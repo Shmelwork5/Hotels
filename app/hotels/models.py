@@ -18,5 +18,5 @@ class Hotels(Base):
 
 
     def __str__(self):
-        return f"Hotel: {self.id}"
+        return f"Hotel: {self.name}"
 

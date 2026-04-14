@@ -18,4 +18,4 @@ class Rooms(Base):
     hotel = relationship("Hotels", back_populates="room")
 
     def __str__(self):
-        return f"Room: {self.id}"
+        return f"Room: {self.name}"

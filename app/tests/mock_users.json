@@ -1,0 +1,12 @@
+[
+    {
+      "id": 1,
+      "email": "fedor@moloko.ru",
+      "hashed_password": "tut_budet_hashed_password_1"
+    },
+    {
+      "id": 2,
+      "email": "sharik@moloko.ru",
+      "hashed_password": "tut_budet_hashed_password_2"
+    }
+  ]
